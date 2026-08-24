@@ -1,0 +1,36 @@
+PREPAGO
+========
+nombre
+Myriad Pro
+38 pt
+202e44
+-----
+importe 
+Myriad Pro
+100 pt
+002a8d
+---
+iniciales
+Myriad Pro
+38 pt
+ffffff
+
+POSTPAGO
+========
+monto
+Myriad Pro
+130 px
+002a8d
+-----
+
+fecha y hora 
+Myriad Pro
+44px
+miercoles 15 de julio 2026 - 09:24 p.m
+666666
+----
+nombre
+Myriad Pro
+44px
+Marianela D Perez C
+666666

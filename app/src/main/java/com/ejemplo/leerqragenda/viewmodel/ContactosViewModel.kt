@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 data class ContactosUiState(
     val contactos: List<ContactInfo> = emptyList(),
@@ -52,6 +53,12 @@ class ContactosViewModel(application: Application) : AndroidViewModel(applicatio
                 resultadosBusqueda = resultados,
                 busquedaRealizada = true
             )
+        }
+    }
+
+    fun buscarPorQrSync(texto: String): List<ContactInfo> {
+        return runBlocking(Dispatchers.IO) {
+            repository.buscarPorNota(texto)
         }
     }
 

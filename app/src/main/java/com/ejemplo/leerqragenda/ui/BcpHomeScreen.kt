@@ -5,17 +5,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding // IMPORTANTE: Faltaba esta importación
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build // Faltaba importar para "Pagar servicios"
 import androidx.compose.material.icons.filled.Call
@@ -26,6 +30,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Menu // Faltaba importar para "Pagar con QR"
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
@@ -45,12 +50,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ejemplo.leerqragenda.R
 
-val BcpBlue = Color(0xFF0A1128)
+val BcpBlue = Color(0xFF002691)
 val BcpOrange = Color(0xFFFF5F00)
 val BcpBackground = Color(0xFFF4F6F9)
 val TextDark = Color(0xFF1E242C)
@@ -75,6 +82,7 @@ fun BcpHomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState())
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
                 ProductsCard()
@@ -101,20 +109,14 @@ fun HeaderSection(userName: String) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "bcp",
-                        color = Color.White,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .background(BcpOrange, CircleShape)
-                    )
-                }
+                Image(
+                    painter = painterResource(id = R.drawable.logo_bcp),
+                    contentDescription = "BCP Logo",
+                    modifier = Modifier
+                        .height(64.dp)
+                        .offset(x = (-16).dp)
+
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     IconButton(onClick = { }) {
                         Icon(
@@ -228,19 +230,11 @@ fun ProductItem(title: String, subtitle: String, amount: String, extraInfo: Stri
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(Color(0xFFFFF0E6), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    tint = BcpOrange,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            Image(
+                painter = painterResource(id = R.drawable.debito),
+                contentDescription = null,
+                modifier = Modifier.size(36.dp)
+            )
             Spacer(modifier = Modifier.width(12.dp))
             Column {
                 Text(text = title, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextDark)
@@ -272,7 +266,7 @@ fun QuickActionsRow(onYapearClick: () -> Unit) {
     ) {
         QuickActionItem("Transferir\ndinero", Icons.Default.Send) { }
         QuickActionItem("Pagar\nservicios", Icons.Default.Build) { }
-        QuickActionItem("Yapear a\ncelular", Icons.Default.Share, onClick = onYapearClick)
+        QuickActionItem("Yapear a\ncelular", Icons.Default.QrCode, onClick = onYapearClick)
         QuickActionItem("Pagar\ncon QR", Icons.Default.Menu) { }
     }
 }

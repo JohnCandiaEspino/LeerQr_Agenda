@@ -19,7 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -27,7 +29,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -35,6 +38,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,14 +61,24 @@ fun ContactosScreen(
     onContactoClick: (ContactInfo) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var textoBusqueda by remember { mutableStateOf("") }
+
+    val contactosFiltrados = if (textoBusqueda.isEmpty()) {
+        uiState.contactos
+    } else {
+        uiState.contactos.filter { contacto ->
+            contacto.name.contains(textoBusqueda, ignoreCase = true) ||
+            contacto.phone.contains(textoBusqueda, ignoreCase = true)
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = if (uiState.busquedaRealizada) "Resultado QR" else "Contactos",
-                        fontWeight = FontWeight.Bold
+                        text = if (uiState.busquedaRealizada) "Resultado QR" else "Enviar a",
+                        fontWeight = FontWeight.W400
                     )
                 },
                 navigationIcon = {
@@ -80,11 +96,11 @@ fun ContactosScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onQrScan) {
+                    IconButton(onClick = onBack) {
                         Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "Escanear QR",
-                            tint = Color(0xFFFF5F00)
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Cerrar",
+                            tint = Color.Gray
                         )
                     }
                 },
@@ -95,16 +111,55 @@ fun ContactosScreen(
         },
         containerColor = Color.White
     ) { innerPadding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = textoBusqueda,
+                    onValueChange = { textoBusqueda = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("Buscar contacto...") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "Buscar",
+                            tint = Color.Gray
+                        )
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedBorderColor = Color(0xFFE0E0E0),
+                        focusedBorderColor = Color(0xFFFF5F00)
+                    )
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                IconButton(onClick = onQrScan) {
+                    Icon(
+                        imageVector = Icons.Default.QrCode,
+                        contentDescription = "Escanear QR",
+                        tint = Color(0xFFFF5F00),
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
+
             when {
                 uiState.cargando -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center)
-                    )
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 }
 
                 uiState.busquedaRealizada -> {
@@ -117,18 +172,23 @@ fun ContactosScreen(
                 }
 
                 else -> {
-                    if (uiState.contactos.isEmpty()) {
-                        Text(
-                            text = "No hay contactos en la agenda",
-                            modifier = Modifier.align(Alignment.Center),
-                            color = Color.Gray
-                        )
+                    if (contactosFiltrados.isEmpty()) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (textoBusqueda.isEmpty()) "No hay contactos en la agenda"
+                                       else "No se encontraron contactos",
+                                color = Color.Gray
+                            )
+                        }
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            items(uiState.contactos) { contacto ->
+                            items(contactosFiltrados) { contacto ->
                                 ContactoRow(
                                     contacto = contacto,
                                     onClick = { onContactoClick(contacto) }
